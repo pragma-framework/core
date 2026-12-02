@@ -33,7 +33,9 @@ class DB{
 				default:
 				case 'mysql':
 					$this->connector = self::CONNECTOR_MYSQL;
-					if(defined("PDO::MYSQL_ATTR_INIT_COMMAND")){
+					if (class_exists('Pdo\\Mysql')) {
+						$this->drivers[\Pdo\Mysql::ATTR_INIT_COMMAND] = 'SET names utf8';
+					} elseif (defined("PDO::MYSQL_ATTR_INIT_COMMAND")) {
 						$this->drivers[PDO::MYSQL_ATTR_INIT_COMMAND] = 'SET names utf8';
 					}
 					$this->pdo = new PDO('mysql:host='.DB_HOST.';dbname='.DB_NAME.';charset=utf8', DB_USER, DB_PASSWORD, $this->drivers);
@@ -242,7 +244,7 @@ class DB{
 				break;
 			case self::CONNECTOR_PGSQL:
 				$res = $this->query("SELECT column_name, data_type, column_default, is_nullable
-					FROM information_schema.COLUMNS 
+					FROM information_schema.COLUMNS
 					WHERE TABLE_NAME = '".$tablename."'");
 				while ($data = $this->fetchrow($res)) {
 					$description[] = [
@@ -257,7 +259,7 @@ class DB{
 				break;
 			case self::CONNECTOR_MSSQL:
 				$res = $this->query('sp_columns '.$tablename);
-				
+
 				while ($data = $this->fetchrow($res)) {
 					$description[] = [
 						'field'     => $data['COLUMN_NAME'],
